@@ -1,0 +1,29 @@
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cross compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+      - name: Host and RG DS binaries
+        run: |
+          make
+          make CROSS=aarch64-linux-gnu- OUT=build/banana-booksource-aarch64
+          mkdir -p dist
+          cp build/banana-booksource dist/banana-booksource-linux-amd64
+          cp build/banana-booksource-aarch64 dist/banana-booksource-linux-aarch64
+          file dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: banana-booksource-bin
+          path: dist/*
+          if-no-files-found: error
