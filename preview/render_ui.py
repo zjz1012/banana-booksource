@@ -80,6 +80,8 @@ def screen():
 
 def header(draw, fnt, title, badge):
     text(draw, (16, 10), title, fnt, CREAM)
+    if not badge:
+        return
     bb = draw.textbbox((0, 0), badge, font=fnt)
     bw = bb[2] - bb[0] + 16
     round_rect(draw, (W - 16 - bw, 8, W - 16, 32), 4, YELLOW)
@@ -98,85 +100,126 @@ def hint(draw, fnt, keys):
         x += kw + 8 + (gap[2] - gap[0]) + 16
 
 
-def sources_top(path, f_title, f_body, f_small):
+def row(draw, box, title, tag, on, f_title, f_small):
+    if on:
+        round_rect(draw, box, 8, YELLOW, CREAM, 2)
+        name_c, tag_c = INK, (90, 60, 10)
+    else:
+        round_rect(draw, box, 8, ROW)
+        name_c, tag_c = CREAM, MUTED
+    x0, y0, x1, y1 = box
+    text(draw, (x0 + 18, y0 + (y1 - y0 - 28) / 2), title, f_title, name_c)
+    tb = draw.textbbox((0, 0), tag, font=f_small)
+    text(draw, (x1 - 18 - (tb[2] - tb[0]), y0 + (y1 - y0 - 18) / 2), tag, f_small, tag_c)
+
+
+def library_top(path, f_title, f_body, f_small):
     img, d = screen()
-    header(d, f_small, "书源", "RG DS")
+    header(d, f_small, "书库", "3 本")
     round_rect(d, (14, 44, W - 14, H - 14), 10, TEAL, CREAM, 3)
-    text(d, (36, 64), "示例书源", f_title, CREAM)
-    text(d, (36, 108), "ex.example  ·  静态规则", f_body, MUTED)
-    lines = [
-        "搜索、目录、正文都是 CSS 规则。",
-        "这台 3 GB 的 RG DS 还会收下脚本和 WebView。",
-        "Plus 只保留这一层，带 <js> 的源会标成不支持。",
-    ]
-    y = 160
-    for line in lines:
-        text(d, (36, y), line, f_body, WHITE)
-        y += 36
-    round_rect(d, (36, 300, 210, 344), 6, TEAL_DARK, CREAM, 2)
-    center_text(d, (36, 300, 210, 344), "可导入", f_body, CREAM)
-    round_rect(d, (224, 300, 420, 344), 6, YELLOW)
-    center_text(d, (224, 300, 420, 344), "3 GB 脚本档", f_small, INK)
+    round_rect(d, (36, 72, 196, 332), 6, PAPER, CREAM, 3)
+    center_text(d, (36, 150, 196, 210), "三体", f_title, PAPER_INK)
+    text(d, (224, 84), "三体", f_title, CREAM)
+    text(d, (224, 132), "刘慈欣", f_body, WHITE)
+    text(d, (224, 176), "读到  第一章", f_body, MUTED)
+    text(d, (224, 230), "12 / 48", f_body, CREAM)
+    round_rect(d, (224, 274, W - 48, 292), 4, TEAL_DARK)
+    round_rect(d, (224, 274, 224 + 150, 292), 4, YELLOW)
     img.save(path)
 
 
-def sources_bot(path, f_title, f_body, f_small):
+def library_bot(path, f_title, f_body, f_small):
     img, d = screen()
-    header(d, f_small, "我的书源", "4")
-    rows = [
-        ("示例书源", "静态", True),
-        ("笔趣阁", "静态", False),
-        ("脚本源", "需要脚本", False),
-        ("网页源", "需要 WebKit", False),
+    header(d, f_small, "书架", "")
+    books = [
+        ("三体", "第一章", True),
+        ("基地", "未读", False),
+        ("流浪地球", "已读完", False),
     ]
     y = 52
-    for name, tag, on in rows:
-        box = (18, y, W - 18, y + 72)
-        if on:
-            round_rect(d, box, 8, YELLOW, CREAM, 2)
-            name_c, tag_c = INK, (90, 60, 10)
-        else:
-            round_rect(d, box, 8, ROW, None, 0)
-            name_c, tag_c = CREAM, MUTED
-        text(d, (36, y + 18), name, f_title, name_c)
-        tb = d.textbbox((0, 0), tag, font=f_small)
-        text(d, (W - 36 - (tb[2] - tb[0]), y + 24), tag, f_small, tag_c)
-        y += 82
-    hint(d, f_small, [("A", "打开"), ("B", "返回"), ("Y", "检测")])
+    for name, tag, on in books:
+        row(d, (18, y, W - 18, y + 86), name, tag, on, f_title, f_small)
+        y += 98
+    hint(d, f_small, [("A", "阅读"), ("Y", "设置"), ("B", "返回")])
     img.save(path)
 
 
 def read_top(path, f_title, f_body, f_small):
     img, d = screen()
-    header(d, f_small, "三体", "12 / 48")
-    round_rect(d, (14, 44, W - 14, H - 14), 10, PAPER, CREAM, 3)
-    text(d, (36, 62), "第一章", f_title, PAPER_INK)
+    round_rect(d, (8, 8, W - 8, H - 8), 8, PAPER, CREAM, 2)
+    text(d, (40, 36), "第一章", f_title, PAPER_INK)
     body = [
-        "红岸基地的黄昏很长。叶文洁沿着铁轨",
-        "走，风把天线的影子拉过整面山坡。",
-        "她不知道这封信会走多远，只知道再",
-        "不发出去，就没有下一次黄昏了。",
+        "红岸基地的黄昏很长。叶文洁沿着",
+        "铁轨走，风把天线的影子拉过整面",
+        "山坡。她不知道这封信会走多远，",
+        "只知道再不发出去，就没有下一次",
+        "黄昏了。",
     ]
-    y = 118
+    y = 96
     for line in body:
-        text(d, (36, y), line, f_body, PAPER_INK)
-        y += 40
-    text(d, (36, H - 58), "示例书源", f_small, (120, 96, 70))
+        text(d, (40, y), line, f_body, PAPER_INK)
+        y += 46
+    page = "12"
+    pb = d.textbbox((0, 0), page, font=f_small)
+    text(d, (W - 48 - (pb[2] - pb[0]), H - 48), page, f_small, (140, 116, 88))
     img.save(path)
 
 
 def read_bot(path, f_title, f_body, f_small):
     img, d = screen()
-    header(d, f_small, "目录", "正文")
+    header(d, f_small, "三体", "阅读")
+    menus = [("目录", True), ("书签", False), ("进度", False)]
+    x = 18
+    for name, on in menus:
+        w = 120
+        round_rect(d, (x, 48, x + w, 88), 6, YELLOW if on else ROW, CREAM if on else None, 2 if on else 0)
+        center_text(d, (x, 48, x + w, 88), name, f_small, INK if on else CREAM)
+        x += w + 12
     chapters = ["序", "第一章", "第二章", "第三章"]
-    y = 52
+    y = 102
     for i, name in enumerate(chapters):
-        on = i == 1
-        box = (18, y, W - 18, y + 64)
-        round_rect(d, box, 8, YELLOW if on else ROW, CREAM if on else None, 2 if on else 0)
-        text(d, (36, y + 16), name, f_title, INK if on else CREAM)
+        row(d, (18, y, W - 18, y + 64), name, "", i == 1, f_title, f_small)
         y += 72
-    hint(d, f_small, [("L", "上一页"), ("R", "下一页"), ("B", "书源")])
+    hint(d, f_small, [("A", "跳转"), ("L", "上页"), ("R", "下页"), ("B", "书库")])
+    img.save(path)
+
+
+def settings_top(path, f_title, f_body, f_small):
+    img, d = screen()
+    header(d, f_small, "设置", "书源")
+    round_rect(d, (14, 44, W - 14, H - 14), 10, TEAL, CREAM, 3)
+    text(d, (36, 68), "示例书源", f_title, CREAM)
+    text(d, (36, 116), "ex.example", f_body, WHITE)
+    text(d, (36, 160), "搜索、目录、正文都是静态规则。", f_body, MUTED)
+    chips = [("已启用", True), ("静态规则", False)]
+    x = 36
+    y = 230
+    for label, on in chips:
+        bb = d.textbbox((0, 0), label, font=f_small)
+        w = bb[2] - bb[0] + 28
+        if x + w > W - 36:
+            x = 36
+            y += 52
+        round_rect(d, (x, y, x + w, y + 40), 6, YELLOW if on else TEAL_DARK, None if on else CREAM, 0 if on else 2)
+        center_text(d, (x, y, x + w, y + 40), label, f_small, INK if on else CREAM)
+        x += w + 12
+    img.save(path)
+
+
+def settings_bot(path, f_title, f_body, f_small):
+    img, d = screen()
+    header(d, f_small, "书源", "4")
+    rows = [
+        ("示例书源", "已启用", True),
+        ("笔趣阁", "已启用", False),
+        ("脚本源", "需要脚本", False),
+        ("网页源", "需要 WebKit", False),
+    ]
+    y = 48
+    for name, tag, on in rows:
+        row(d, (18, y, W - 18, y + 72), name, tag, on, f_title, f_small)
+        y += 80
+    hint(d, f_small, [("Y", "导入"), ("X", "删除"), ("A", "启用"), ("B", "返回")])
     img.save(path)
 
 
@@ -200,14 +243,17 @@ def main():
     f_title = font(face, 28)
     f_body = font(face, 22)
     f_small = font(face, 18)
-    sources_top(out / "sources-top.png", f_title, f_body, f_small)
-    sources_bot(out / "sources-bot.png", f_title, f_body, f_small)
+    library_top(out / "library-top.png", f_title, f_body, f_small)
+    library_bot(out / "library-bot.png", f_title, f_body, f_small)
     read_top(out / "read-top.png", f_title, f_body, f_small)
     read_bot(out / "read-bot.png", f_title, f_body, f_small)
-    stack(out / "sources-top.png", out / "sources-bot.png", out / "sources.png")
+    settings_top(out / "settings-top.png", f_title, f_body, f_small)
+    settings_bot(out / "settings-bot.png", f_title, f_body, f_small)
+    stack(out / "library-top.png", out / "library-bot.png", out / "library.png")
     stack(out / "read-top.png", out / "read-bot.png", out / "reading.png")
+    stack(out / "settings-top.png", out / "settings-bot.png", out / "settings.png")
     print(f"font={face}")
-    for name in ("sources.png", "reading.png"):
+    for name in ("library.png", "reading.png", "settings.png"):
         print(out / name)
 
 
