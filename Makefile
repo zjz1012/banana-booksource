@@ -3,7 +3,7 @@ CROSS ?=
 ifneq ($(CROSS),)
 CC := $(CROSS)gcc
 endif
-CFLAGS ?= -std=c11 -Wall -Wextra -O2
+CFLAGS ?= -std=c11 -Wall -Wextra -O2 -D_GNU_SOURCE
 SRC := src/tier.c src/json.c src/html.c src/rule.c src/source.c
 OUT := build/banana-booksource
 

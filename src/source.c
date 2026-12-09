@@ -54,7 +54,9 @@ int bbs_source_load(const char *json_text, BbsSource **out, int *count, const ch
     const BbsJson *items[128];
     int n = 0;
     if (root->type == BBS_JSON_ARR) {
-        n = root->narr < 128 ? root->narr : 128;
+        n = root->narr;
+        if (n < 0) n = 0;
+        if (n > 128) n = 128;
         for (int i = 0; i < n; i++) items[i] = root->arr[i];
     } else if (root->type == BBS_JSON_OBJ) {
         items[0] = root;
@@ -65,6 +67,11 @@ int bbs_source_load(const char *json_text, BbsSource **out, int *count, const ch
         return BBS_ERR_PARSE;
     }
     BbsSource *list = calloc((size_t)n, sizeof(BbsSource));
+    if (!list && n > 0) {
+        bbs_json_free(root);
+        if (err) *err = "out of memory";
+        return BBS_ERR_IO;
+    }
     for (int i = 0; i < n; i++) load_one(items[i], &list[i]);
     bbs_json_free(root);
     if (out) *out = list;
