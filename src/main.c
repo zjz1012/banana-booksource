@@ -92,6 +92,7 @@ static void usage(void) {
             "  tier\n"
             "  check sources.json\n"
             "  apply --rule RULE --html FILE\n"
+            "  library init|import|sources|search|add|books|read|...\n"
             "BBS_TIER=static|script|webview  BBS_MODEL=...  BBS_MEM_KB=...\n");
 }
 
@@ -103,6 +104,7 @@ int main(int argc, char **argv) {
     if (strcmp(argv[1], "tier") == 0) return cmd_tier();
     if (strcmp(argv[1], "check") == 0 && argc >= 3) return cmd_check(argv[2]);
     if (strcmp(argv[1], "apply") == 0) return cmd_apply(argc - 2, argv + 2);
+    if (strcmp(argv[1], "library") == 0) return bbs_cli_library(argc - 2, argv + 2);
     usage();
     return 2;
 }

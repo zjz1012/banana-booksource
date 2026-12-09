@@ -92,7 +92,8 @@ def hint(draw, fnt, keys):
     x = 12
     y = H - 42
     for key, label in keys:
-        kw = 28 if len(key) > 1 else 22
+        bb = draw.textbbox((0, 0), key, font=fnt)
+        kw = max(22, bb[2] - bb[0] + 12)
         round_rect(draw, (x, y, x + kw, y + 26), 4, WHITE, INK, 1)
         center_text(draw, (x, y, x + kw, y + 26), key, fnt, INK)
         text(draw, (x + kw + 6, y + 3), label, fnt, CREAM)
@@ -219,7 +220,56 @@ def settings_bot(path, f_title, f_body, f_small):
     for name, tag, on in rows:
         row(d, (18, y, W - 18, y + 72), name, tag, on, f_title, f_small)
         y += 80
-    hint(d, f_small, [("Y", "导入"), ("X", "删除"), ("A", "启用"), ("B", "返回")])
+    hint(d, f_small, [("X", "新建"), ("Y", "导入"), ("A", "启用"), ("B", "返回")])
+    img.save(path)
+
+
+def compose_top(path, f_title, f_body, f_small):
+    img, d = screen()
+    header(d, f_small, "新建书源", "拼音")
+    fields = [
+        ("名称", "书", True),
+        ("网址", "https://ex.example", False),
+        ("搜索", "/search?q={{key}}", False),
+        ("列表", ".book-item", False),
+        ("书名", "h3 a@text", False),
+        ("正文", "#content@text", False),
+    ]
+    y = 48
+    for label, value, on in fields:
+        box = (18, y, W - 18, y + 64)
+        round_rect(d, box, 8, YELLOW if on else ROW, CREAM if on else None, 2 if on else 0)
+        text(d, (32, y + 16), label, f_small, INK if on else MUTED)
+        shown = value + ("shu" if on else "")
+        text(d, (120, y + 14), shown, f_title, INK if on else CREAM)
+        y += 70
+    img.save(path)
+
+
+def compose_bot(path, f_title, f_body, f_small):
+    img, d = screen()
+    header(d, f_small, "系统词库", "shu")
+    words = ["书", "树", "数", "输", "熟", "属", "术", "述", "束"]
+    x = 16
+    for i, word in enumerate(words):
+        w = 64
+        on = i == 0
+        round_rect(d, (x, 46, x + w, 96), 6, YELLOW if on else ROW, CREAM if on else None, 2 if on else 0)
+        center_text(d, (x, 46, x + w, 96), word, f_title, INK if on else CREAM)
+        x += w + 6
+    rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+    y = 118
+    for ri, row_keys in enumerate(rows):
+        key_w = 56
+        span = len(row_keys) * key_w + (len(row_keys) - 1) * 6
+        x = (W - span) / 2
+        for ch in row_keys:
+            on = ch == "u"
+            round_rect(d, (x, y, x + key_w, y + 64), 6, YELLOW if on else CARD, CREAM if on else None, 2 if on else 0)
+            center_text(d, (x, y, x + key_w, y + 64), ch, f_body, INK if on else CREAM)
+            x += key_w + 6
+        y += 72
+    hint(d, f_small, [("A", "键入"), ("B", "删除"), ("Y", "选词"), ("START", "保存")])
     img.save(path)
 
 
@@ -249,11 +299,14 @@ def main():
     read_bot(out / "read-bot.png", f_title, f_body, f_small)
     settings_top(out / "settings-top.png", f_title, f_body, f_small)
     settings_bot(out / "settings-bot.png", f_title, f_body, f_small)
+    compose_top(out / "compose-top.png", f_title, f_body, f_small)
+    compose_bot(out / "compose-bot.png", f_title, f_body, f_small)
     stack(out / "library-top.png", out / "library-bot.png", out / "library.png")
     stack(out / "read-top.png", out / "read-bot.png", out / "reading.png")
     stack(out / "settings-top.png", out / "settings-bot.png", out / "settings.png")
+    stack(out / "compose-top.png", out / "compose-bot.png", out / "compose.png")
     print(f"font={face}")
-    for name in ("library.png", "reading.png", "settings.png"):
+    for name in ("library.png", "reading.png", "settings.png", "compose.png"):
         print(out / name)
 
 

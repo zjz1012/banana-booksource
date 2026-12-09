@@ -26,6 +26,9 @@ static char *rule_field(const BbsJson *obj, const char *group, const char *key) 
 
 static void load_one(const BbsJson *obj, BbsSource *s) {
     memset(s, 0, sizeof(*s));
+    s->enabled = 1;
+    const BbsJson *en = bbs_json_get(obj, "enabled");
+    if (en && en->type == BBS_JSON_BOOL) s->enabled = en->b ? 1 : 0;
     s->name = field(obj, "bookSourceName");
     s->url = field(obj, "bookSourceUrl");
     s->group = field(obj, "bookSourceGroup");
@@ -40,6 +43,13 @@ static void load_one(const BbsJson *obj, BbsSource *s) {
     s->chapter_name = rule_field(obj, "ruleToc", "chapterName");
     s->chapter_url = rule_field(obj, "ruleToc", "chapterUrl");
     s->content_rule = rule_field(obj, "ruleContent", "content");
+    s->explore_url = field(obj, "exploreUrl");
+    s->explore_list = rule_field(obj, "ruleExplore", "bookList");
+    s->explore_name = rule_field(obj, "ruleExplore", "name");
+    s->explore_author = rule_field(obj, "ruleExplore", "author");
+    s->explore_book_url = rule_field(obj, "ruleExplore", "bookUrl");
+    s->explore_cover = rule_field(obj, "ruleExplore", "coverUrl");
+    s->explore_intro = rule_field(obj, "ruleExplore", "intro");
 }
 
 int bbs_source_load(const char *json_text, BbsSource **out, int *count, const char **err) {
@@ -94,6 +104,19 @@ static void free_source(BbsSource *s) {
     free(s->chapter_name);
     free(s->chapter_url);
     free(s->content_rule);
+    free(s->explore_url);
+    free(s->explore_list);
+    free(s->explore_name);
+    free(s->explore_author);
+    free(s->explore_book_url);
+    free(s->explore_cover);
+    free(s->explore_intro);
+}
+
+void bbs_source_clear(BbsSource *source) {
+    if (!source) return;
+    free_source(source);
+    memset(source, 0, sizeof(*source));
 }
 
 void bbs_source_free(BbsSource *sources, int count) {

@@ -17,13 +17,23 @@ jobs:
       - name: Host and RG DS binaries
         run: |
           make
+          make test
           make CROSS=aarch64-linux-gnu- OUT=build/banana-booksource-aarch64
-          mkdir -p dist
+          mkdir -p dist/banana-booksource
           cp build/banana-booksource dist/banana-booksource-linux-amd64
           cp build/banana-booksource-aarch64 dist/banana-booksource-linux-aarch64
-          file dist/*
+          cp build/banana-booksource-aarch64 dist/banana-booksource/banana-booksource
+          cp port/launch.sh dist/banana-booksource/launch.sh
+          chmod +x dist/banana-booksource/banana-booksource dist/banana-booksource/launch.sh
+          cp port/书源阅读.sh dist/书源阅读.sh
+          chmod +x dist/书源阅读.sh
+          (cd dist && zip -r banana-booksource-rgds.zip 书源阅读.sh banana-booksource)
+          file dist/banana-booksource-linux-amd64 dist/banana-booksource-linux-aarch64
       - uses: actions/upload-artifact@v4
         with:
           name: banana-booksource-bin
-          path: dist/*
+          path: |
+            dist/banana-booksource-linux-amd64
+            dist/banana-booksource-linux-aarch64
+            dist/banana-booksource-rgds.zip
           if-no-files-found: error
