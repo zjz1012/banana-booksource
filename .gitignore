@@ -2,3 +2,4 @@ build/
 *.o
 library/
 .DS_Store
+preview/shots/

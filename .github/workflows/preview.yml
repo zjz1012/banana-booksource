@@ -1,0 +1,23 @@
+name: preview
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fonts and Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+          python3 -m pip install --user pillow
+      - name: Render dual-screen previews
+        run: python3 preview/render_ui.py --out preview/shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ui-shots
+          path: preview/shots/*.png
+          if-no-files-found: error
